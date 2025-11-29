@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Productos</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Iconos SVG
+        const Icons = {
+            Search: () => (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            ),
+            Plus: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+            ),
+            Edit2: () => (
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+            ),
+            Trash2: () => (
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+            ),
+            X: () => (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            ),
+            Save: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+            ),
+            Filter: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+            ),
+            ZoomIn: () => (
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                </svg>
+            ),
+            ChevronLeft: () => (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+            ),
+            ChevronRight: () => (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+            ),
+            Lock: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            ),
+            Unlock: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                </svg>
+            ),
+            Share2: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+            ),
+            Download: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+            ),
+            Upload: () => (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+            )
+        };
+
+        const EcommerceCatalog = () => {
+            const [isAdminMode, setIsAdminMode] = useState(true);
+            const [products, setProducts] = useState([]);
+            const [categories, setCategories] = useState(['Electrónica', 'Ropa', 'Hogar', 'Accesorios', 'Deportes']);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('Todas');
+            const [productsPerPage, setProductsPerPage] = useState(12);
+            const [currentPage, setCurrentPage] = useState(1);
+            const [showModal, setShowModal] = useState(false);
+            const [showImageModal, setShowImageModal] = useState(false);
+            const [selectedImage, setSelectedImage] = useState(null);
+            const [editMode, setEditMode] = useState(false);
+            const [showCategoryManager, setShowCategoryManager] = useState(false);
+            const [showShareModal, setShowShareModal] = useState(false);
+            const [formData, setFormData] = useState({
+                id: null,
+                code: '',
+                name: '',
+                category: '',
+                image: '',
+                price: ''
+            });
+            const [newCategory, setNewCategory] = useState('');
+
+            useEffect(() => {
+                const savedProducts = localStorage.getItem('catalogProducts');
+                const savedCategories = localStorage.getItem('catalogCategories');
+                
+                if (savedProducts) {
+                    setProducts(JSON.parse(savedProducts));
+                } else {
+                    const initialProducts = [
+                        { id: 1, code: 'PROD001', name: 'Producto Ejemplo 1', category: 'Electrónica', image: 'https://via.placeholder.com/500x500/667eea/ffffff?text=PROD001', price: '$99.99' },
+                        { id: 2, code: 'PROD002', name: 'Producto Ejemplo 2', category: 'Ropa', image: 'https://via.placeholder.com/500x500/764ba2/ffffff?text=PROD002', price: '$49.99' },
+                        { id: 3, code: 'PROD003', name: 'Producto Ejemplo 3', category: 'Hogar', image: 'https://via.placeholder.com/500x500/f093fb/ffffff?text=PROD003', price: '$79.99' },
+                        { id: 4, code: 'PROD004', name: 'Producto Ejemplo 4', category: 'Electrónica', image: 'https://via.placeholder.com/500x500/4facfe/ffffff?text=PROD004', price: '$129.99' },
+                    ];
+                    setProducts(initialProducts);
+                    localStorage.setItem('catalogProducts', JSON.stringify(initialProducts));
+                }
+                
+                if (savedCategories) {
+                    setCategories(JSON.parse(savedCategories));
+                }
+
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('view') === 'catalog') {
+                    setIsAdminMode(false);
+                }
+            }, []);
+
+            useEffect(() => {
+                if (products.length > 0) {
+                    localStorage.setItem('catalogProducts', JSON.stringify(products));
+                }
+            }, [products]);
+
+            useEffect(() => {
+                localStorage.setItem('catalogCategories', JSON.stringify(categories));
+            }, [categories]);
+
+            const filteredProducts = products.filter(product => {
+                const matchesSearch = product.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                     product.name.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesCategory = selectedCategory === 'Todas' || product.category === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            const indexOfLastProduct = currentPage * productsPerPage;
+            const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
+            const currentProducts = filteredProducts.slice(indexOfFirstProduct, indexOfLastProduct);
+            const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+
+            const toggleAdminMode = () => {
+                const password = prompt('Ingresa la contraseña de administrador:');
+                if (password === 'admin123') {
+                    setIsAdminMode(!isAdminMode);
+                } else if (password !== null) {
+                    alert('Contraseña incorrecta');
+                }
+            };
+
+            const openModal = (product = null) => {
+                if (product) {
+                    setFormData(product);
+                    setEditMode(true);
+                } else {
+                    setFormData({
+                        id: Date.now(),
+                        code: '',
+                        name: '',
+                        category: categories[0] || '',
+                        image: '',
+                        price: ''
+                    });
+                    setEditMode(false);
+                }
+                setShowModal(true);
+            };
+
+            const saveProduct = () => {
+                if (editMode) {
+                    setProducts(products.map(p => p.id === formData.id ? formData : p));
+                } else {
+                    setProducts([...products, formData]);
+                }
+                setShowModal(false);
+            };
+
+            const deleteProduct = (id) => {
+                if (confirm('¿Estás seguro de eliminar este producto?')) {
+                    setProducts(products.filter(p => p.id !== id));
+                }
+            };
+
+            const addCategory = () => {
+                if (newCategory && !categories.includes(newCategory)) {
+                    setCategories([...categories, newCategory]);
+                    setNewCategory('');
+                }
+            };
+
+            const deleteCategory = (category) => {
+                if (confirm(`¿Eliminar categoría "${category}"?`)) {
+                    setCategories(categories.filter(c => c !== category));
+                    setProducts(products.map(p => p.category === category ? {...p, category: 'Sin categoría'} : p));
+                }
+            };
+
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setFormData({...formData, image: reader.result});
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            const exportData = () => {
+                const data = {
+                    products,
+                    categories,
+                    exportDate: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `catalogo-${Date.now()}.json`;
+                a.click();
+            };
+
+            const importData = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const data = JSON.parse(event.target.result);
+                            if (data.products) setProducts(data.products);
+                            if (data.categories) setCategories(data.categories);
+                            alert('Datos importados correctamente');
+                        } catch (error) {
+                            alert('Error al importar datos');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+
+            const copyShareLink = () => {
+                const shareUrl = `${window.location.origin}${window.location.pathname}?view=catalog`;
+                navigator.clipboard.writeText(shareUrl);
+                alert('Enlace copiado al portapapeles');
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    <div className="bg-white shadow-sm border-b sticky top-0 z-40">
+                        <div className="max-w-7xl mx-auto px-4 py-4">
+                            <div className="flex items-center justify-between mb-4">
+                                <div>
+                                    <h1 className="text-2xl font-bold text-gray-800">Catálogo de Productos</h1>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        {isAdminMode ? '🔓 Modo Administrador' : '🔒 Modo Solo Lectura'}
+                                    </p>
+                                </div>
+                                <div className="flex gap-2 flex-wrap">
+                                    <button
+                                        onClick={toggleAdminMode}
+                                        className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
+                                            isAdminMode ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-gray-600 hover:bg-gray-700'
+                                        } text-white`}
+                                    >
+                                        {isAdminMode ? <Icons.Unlock /> : <Icons.Lock />}
+                                        {isAdminMode ? 'Modo Público' : 'Modo Admin'}
+                                    </button>
+                                    
+                                    {isAdminMode && (
+                                        <>
+                                            <button
+                                                onClick={() => setShowCategoryManager(!showCategoryManager)}
+                                                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 flex items-center gap-2"
+                                            >
+                                                <Icons.Filter />
+                                                Categorías
+                                            </button>
+                                            <button
+                                                onClick={() => openModal()}
+                                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                                            >
+                                                <Icons.Plus />
+                                                Nuevo
+                                            </button>
+                                            <button
+                                                onClick={exportData}
+                                                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2"
+                                            >
+                                                <Icons.Download />
+                                                Exportar
+                                            </button>
+                                            <label className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2 cursor-pointer">
+                                                <Icons.Upload />
+                                                Importar
+                                                <input type="file" accept=".json" onChange={importData} className="hidden" />
+                                            </label>
+                                            <button
+                                                onClick={() => setShowShareModal(true)}
+                                                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
+                                            >
+                                                <Icons.Share2 />
+                                                Compartir
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-3 items-center">
+                                <div className="flex-1 min-w-[250px] relative">
+                                    <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                        <Icons.Search />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        placeholder="Buscar por código o nombre..."
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+
+                                <select
+                                    value={selectedCategory}
+                                    onChange={(e) => setSelectedCategory(e.target.value)}
+                                    className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                >
+                                    <option>Todas</option>
+                                    {categories.map(cat => (
+                                        <option key={cat} value={cat}>{cat}</option>
+                                    ))}
+                                </select>
+
+                                <select
+                                    value={productsPerPage}
+                                    onChange={(e) => setProductsPerPage(Number(e.target.value))}
+                                    className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                >
+                                    <option value={12}>12 por página</option>
+                                    <option value={16}>16 por página</option>
+                                    <option value={24}>24 por página</option>
+                                    <option value={32}>32 por página</option>
+                                </select>
+
+                                <div className="text-sm text-gray-600">
+                                    {filteredProducts.length} productos
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {showCategoryManager && isAdminMode && (
+                        <div className="max-w-7xl mx-auto px-4 py-4">
+                            <div className="bg-white rounded-lg shadow-md p-4">
+                                <h3 className="font-semibold mb-3 text-gray-800">Gestionar Categorías</h3>
+                                <div className="flex gap-2 mb-3">
+                                    <input
+                                        type="text"
+                                        placeholder="Nueva categoría"
+                                        value={newCategory}
+                                        onChange={(e) => setNewCategory(e.target.value)}
+                                        className="flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                    <button
+                                        onClick={addCategory}
+                                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                                    >
+                                        Agregar
+                                    </button>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {categories.map(cat => (
+                                        <div key={cat} className="flex items-center gap-2 bg-gray-100 px-3 py-1 rounded-full">
+                                            <span className="text-sm">{cat}</span>
+                                            <button
+                                                onClick={() => deleteCategory(cat)}
+                                                className="text-red-500 hover:text-red-700"
+                                            >
+                                                <Icons.X />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="max-w-7xl mx-auto px-4 py-6">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                            {currentProducts.map(product => (
+                                <div key={product.id} className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow group">
+                                    <div className="relative aspect-square overflow-hidden rounded-t-lg bg-gray-100 cursor-pointer"
+                                         onClick={() => { setSelectedImage(product); setShowImageModal(true); }}>
+                                        <img
+                                            src={product.image}
+                                            alt={product.name}
+                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                        />
+                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all flex items-center justify-center">
+                                            <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <Icons.ZoomIn />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="p-3">
+                                        <p className="text-xs text-gray-500 font-mono">{product.code}</p>
+                                        <h3 className="font-semibold text-sm text-gray-800 truncate" title={product.name}>{product.name}</h3>
+                                        <p className="text-xs text-gray-500">{product.category}</p>
+                                        <p className="text-sm font-bold text-blue-600 mt-1">{product.price}</p>
+                                        {isAdminMode && (
+                                            <div className="flex gap-1 mt-2">
+                                                <button
+                                                    onClick={() => openModal(product)}
+                                                    className="flex-1 px-2 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 flex items-center justify-center gap-1 text-xs"
+                                                >
+                                                    <Icons.Edit2 />
+                                                    Editar
+                                                </button>
+                                                <button
+                                                    onClick={() => deleteProduct(product.id)}
+                                                    className="px-2 py-1 bg-red-50 text-red-600 rounded hover:bg-red-100"
+                                                >
+                                                    <Icons.Trash2 />
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {totalPages > 1 && (
+                            <div className="flex justify-center items-center gap-2 mt-8">
+                                <button
+                                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                                    disabled={currentPage === 1}
+                                    className="px-3 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                                >
+                                    <Icons.ChevronLeft />
+                                </button>
+                                
+                                <div className="flex gap-1">
+                                    {[...Array(Math.min(totalPages, 5))].map((_, i) => {
+                                        let pageNum;
+                                        if (totalPages <= 5) {
+                                            pageNum = i + 1;
+                                        } else if (currentPage <= 3) {
+                                            pageNum = i + 1;
+                                        } else if (currentPage >= totalPages - 2) {
+                                            pageNum = totalPages - 4 + i;
+                                        } else {
+                                            pageNum = currentPage - 2 + i;
+                                        }
+                                        
+                                        return (
+                                            <button
+                                                key={i}
+                                                onClick={() => setCurrentPage(pageNum)}
+                                                className={`px-3 py-2 rounded-lg ${
+                                                    currentPage === pageNum
+                                                        ? 'bg-blue-600 text-white'
+                                                        : 'border hover:bg-gray-50'
+                                                }`}
+                                            >
+                                                {pageNum}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                <button
+                                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                                    disabled={currentPage === totalPages}
+                                    className="px-3 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                                >
+                                    <Icons.ChevronRight />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {showShareModal && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                            <div className="bg-white rounded-lg max-w-md w-full p-6">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-xl font-bold">Compartir Catálogo</h2>
+                                    <button onClick={() => setShowShareModal(false)} className="text-gray-500 hover:text-gray-700">
+                                        <Icons.X />
+                                    </button>
+                                </div>
+                                <p className="text-gray-600 mb-4">
+                                    Comparte este enlace para que otros vean tu catálogo en modo solo lectura:
+                                </p>
+                                <div className="bg-gray-100 p-3 rounded-lg mb-4 break-all text-sm font-mono">
+                                    {window.location.origin + window.location.pathname}?view=catalog
+                                </div>
+                                <button
+                                    onClick={copyShareLink}
+                                    className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2"
+                                >
+                                    <Icons.Share2 />
+                                    Copiar Enlace
+                                </button>
+                                <p className="text-xs text-gray-500 mt-3">
+                                    💡 Nota: Los datos se guardan en el navegador. Exporta tus datos para respaldo.
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {showModal && isAdminMode && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                            <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                                <div className="p-6">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h2 className="text-xl font-bold">
+                                            {editMode ? 'Editar Producto' : 'Nuevo Producto'}
+                                        </h2>
+                                        <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700">
+                                            <Icons.X />
+                                        </button>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Código</label>
+                                            <input
+                                                type="text"
+                                                value={formData.code}
+                                                onChange={(e) => setFormData({...formData, code: e.target.value})}
+                                                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                placeholder="PROD001"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                                            <input
+                                                type="text"
+                                                value={formData.name}
+                                                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                placeholder="Nombre del producto"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+                                            <select
+                                                value={formData.category}
+                                                onChange={(e) => setFormData({...formData, category: e.target.value})}
+                                                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            >
+                                                {categories.map(cat => (
+                                                    <option key={cat} value={cat}>{cat}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Precio</label>
+                                            <input
+                                                type="text"
+                                                value={formData.price}
+                                                onChange={(e) => setFormData({...formData, price: e.target.value})}
+                                                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                placeholder="$99.99"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Imagen</label>
+                                            <div className="space-y-2">
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    onChange={handleImageUpload}
+                                                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                />
+                                                <input
+                                                    type="text"
+                                                    value={formData.image}
+                                                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                                                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                    placeholder="O pega la URL de la imagen"
+                                                />
+                                                {formData.image && (
+                                                    <div className="mt-2">
+                                                        <img src={formData.image} alt="Preview" className="w-32 h-32 object-cover rounded-lg" />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex gap-2 pt-4">
+                                            <button
+                                                onClick={saveProduct}
+                                                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2"
+                                            >
+                                                <Icons.Save />
+                                                Guardar
+                                            </button>
+                                            <button
+                                                onClick={() => setShowModal(false)}
+                                                className="px-4 py-2 border rounded-lg hover:bg-gray-50"
+                                            >
+                                                Cancelar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showImageModal && selectedImage && (
+                        <div 
+                            className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
+                            onClick={() => setShowImageModal(false)}
+                        >
+                            <button
+                                onClick={() => setShowImageModal(false)}
+                                className="absolute top-4 right-4 text-white hover:text-gray-300"
+                            >
+                                <Icons.X />
+                            </button>
+                            <div className="max-w-4xl max-h-[90vh] flex flex-col items-center">
+                                <img
+                                    src={selectedImage.image}
+                                    alt={selectedImage.name}
+                                    className="max-w-full max-h-[80vh] object-contain rounded-lg"
+                                />
+                                <div className="bg-white rounded-lg p-4 mt-4 text-center">
+                                    <p className="text-sm text-gray-500 font-mono">{selectedImage.code}</p>
+                                    <h3 className="text-lg font-bold text-gray-800">{selectedImage.name}</h3>
+                                    <p className="text-sm text-gray-600">{selectedImage.category}</p>
+                                    <p className="text-lg font-bold text-blue-600 mt-1">{selectedImage.price}</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.render(<EcommerceCatalog />, document.getElementById('root'));
+    </script>
+</body>
+</html>
